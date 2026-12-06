@@ -50,4 +50,3 @@ public class MedicalRecord {
         return this.doctor == doctor;
     }
 }
-}
