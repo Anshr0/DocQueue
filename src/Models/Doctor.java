@@ -3,15 +3,9 @@ package Models;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.ArrayList;
 
 public class Doctor extends Person {
-    // Working hours: Monday to Saturday, 9:00 to 17:00, 30-minute appointments
-    private static final LocalTime OPENING_TIME = LocalTime.of(9, 0);
-    private static final LocalTime CLOSING_TIME = LocalTime.of(17, 0);
-    private static final int SLOT_MINUTES = 30;
-
     private ArrayList<Patient> patients;
     private ArrayList<Appointment> appointments;
     private ArrayList<Rating> ratings;
@@ -58,6 +52,7 @@ public class Doctor extends Person {
 
     // ---------- Appointments ----------
 
+    // Works Monday to Saturday, 9:00 to 17:00, 60-minute appointments (last one starts at 16:00)
     public boolean isAvailable(LocalDateTime dateTime) {
         if (dateTime == null || dateTime.isBefore(LocalDateTime.now())) {
             return false;
@@ -65,13 +60,10 @@ public class Doctor extends Person {
         if (dateTime.getDayOfWeek() == DayOfWeek.SUNDAY) {
             return false;
         }
-
-        LocalTime time = dateTime.toLocalTime();
-        boolean onSlotBoundary = time.getMinute() % SLOT_MINUTES == 0
-                && time.getSecond() == 0 && time.getNano() == 0;
-        boolean withinHours = !time.isBefore(OPENING_TIME)
-                && !time.plusMinutes(SLOT_MINUTES).isAfter(CLOSING_TIME);
-        if (!onSlotBoundary || !withinHours) {
+        if (dateTime.getMinute() != 0 || dateTime.getSecond() != 0 || dateTime.getNano() != 0) {
+            return false;
+        }
+        if (dateTime.getHour() < 9 || dateTime.getHour() > 16) {
             return false;
         }
 
@@ -89,13 +81,11 @@ public class Doctor extends Person {
         if (date == null) {
             return times;
         }
-        LocalTime slot = OPENING_TIME;
-        while (!slot.plusMinutes(SLOT_MINUTES).isAfter(CLOSING_TIME)) {
-            LocalDateTime candidate = LocalDateTime.of(date, slot);
+        for (int hour = 9; hour <= 16; hour++) {
+            LocalDateTime candidate = date.atTime(hour, 0);
             if (isAvailable(candidate)) {
                 times.add(candidate);
             }
-            slot = slot.plusMinutes(SLOT_MINUTES);
         }
         return times;
     }
