@@ -31,7 +31,7 @@ public class MainFrame extends JFrame {
 
         // Register screens here as the panels are implemented, e.g.:
         addScreen(START, new StartPanel(this)); 
-        // addScreen(CREATE_PROFILE, new CreateProfilePanel(this));
+        addScreen(CREATE_PROFILE, new CreateProfilePanel(this));
         // addScreen(PROFILE, new ProfilePanel(this));
         addScreen(HOME, new HomePanel(this));
         // addScreen(APPOINTMENTS, new AppointmentPanel(this));
