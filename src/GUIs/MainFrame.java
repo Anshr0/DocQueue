@@ -33,7 +33,7 @@ public class MainFrame extends JFrame {
         addScreen(START, new StartPanel(this)); 
         // addScreen(CREATE_PROFILE, new CreateProfilePanel(this));
         // addScreen(PROFILE, new ProfilePanel(this));
-        // addScreen(HOME, new HomePanel(this));
+        addScreen(HOME, new HomePanel(this));
         // addScreen(APPOINTMENTS, new AppointmentPanel(this));
         // addScreen(PATIENT_BROWSER, new PatientBrowserPanel(this));
         // addScreen(DOCTOR_BROWSER, new DoctorBrowserPanel(this));
