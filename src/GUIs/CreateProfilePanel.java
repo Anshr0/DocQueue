@@ -99,6 +99,10 @@ public class CreateProfilePanel extends BasePanel {
     }
 
     private boolean validateInput() {
+        String digits = phoneField.getText().trim().replaceAll("[\\s().-]", "");
+        if (!digits.matches("\\d{10}")) {
+            return showError("Phone number must be 10 digits.");
+        }
         if (nameField.getText().trim().isEmpty()
                 || dobField.getText().trim().isEmpty()
                 || phoneField.getText().trim().isEmpty()
