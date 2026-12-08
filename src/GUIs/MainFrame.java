@@ -1,11 +1,10 @@
 package GUIs;
 
 import Models.AppointmentSystem;
-
-import javax.swing.JFrame;
-import javax.swing.JPanel;
 import java.awt.CardLayout;
 import java.util.HashMap;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
 
 public class MainFrame extends JFrame {
     // Screen names used with showScreen()
@@ -31,7 +30,7 @@ public class MainFrame extends JFrame {
         this.panels = new HashMap<>();
 
         // Register screens here as the panels are implemented, e.g.:
-        // addScreen(START, new StartPanel(this));
+        addScreen(START, new StartPanel(this)); 
         // addScreen(CREATE_PROFILE, new CreateProfilePanel(this));
         // addScreen(PROFILE, new ProfilePanel(this));
         // addScreen(HOME, new HomePanel(this));
