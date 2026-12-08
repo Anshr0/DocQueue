@@ -90,7 +90,7 @@ public class ProfilePanel extends BasePanel {
             String dobText = dobField.getText().trim();
             String phone = phoneField.getText().trim();
             String email = emailField.getText().trim();
-}
+
             if (name.isEmpty() || dobText.isEmpty() || phone.isEmpty() || email.isEmpty()) {
                 JOptionPane.showMessageDialog(this, "Fill in all fields.");
                 return;
@@ -111,8 +111,9 @@ public class ProfilePanel extends BasePanel {
 
             if (!phone.replaceAll("[\\s().-]", "").matches("\\d{10}")) {
                 JOptionPane.showMessageDialog(this, "Phone number must be 10 digits.");
-            return;
-            
+                return;
+            }
+
             if (!email.contains("@")) {
                 JOptionPane.showMessageDialog(this, "Enter a valid email address.");
                 return;
