@@ -165,6 +165,7 @@ public class DoctorBrowserPanel extends BasePanel {
         }
 
         patient.registerWithDoctor(doctor);
+        frame.saveData();
         int row = doctorTable.getSelectedRow();
         tableModel.setValueAt("Yes", row, 4);
         JOptionPane.showMessageDialog(this, "Successfully registered with doctor");

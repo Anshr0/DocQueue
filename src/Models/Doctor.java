@@ -6,6 +6,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 
 public class Doctor extends Person {
+    private static final long serialVersionUID = 1L;
+
     private ArrayList<Patient> patients;
     private ArrayList<Appointment> appointments;
     private ArrayList<Rating> ratings;

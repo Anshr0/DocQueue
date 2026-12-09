@@ -1,9 +1,12 @@
 package Models;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-public class Appointment {
+public class Appointment implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private Patient patient;
     private Doctor doctor;
     private LocalDateTime dateTime;

@@ -92,6 +92,7 @@ public class CreateProfilePanel extends BasePanel {
             } else {
                 system.addPatient(new Patient(name, dob, phone, email));
             }
+            frame.saveData();
 
             JOptionPane.showMessageDialog(this, "Profile created.");
             frame.showScreen(MainFrame.START);

@@ -1,7 +1,10 @@
 package GUIs;
 
+import Data.DataStore;
 import Models.AppointmentSystem;
 import java.awt.CardLayout;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.HashMap;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -41,6 +44,13 @@ public class MainFrame extends JFrame {
 
         add(cardPanel);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        // Safety net: save everything when the window is closed
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                saveData();
+            }
+        });
         setSize(900, 600);
         setLocationRelativeTo(null);
 
@@ -67,6 +77,11 @@ public class MainFrame extends JFrame {
 
     public AppointmentSystem getSystem() {
         return system;
+    }
+
+    // Writes all data to disk. Called after every change so nothing is lost if the app is stopped.
+    public void saveData() {
+        DataStore.save(system);
     }
 
     public void logout() {

@@ -212,6 +212,7 @@ public class AppointmentPanel extends BasePanel {
                     "Booking failed", JOptionPane.ERROR_MESSAGE);
             return;
         }
+        frame.saveData();
         refresh();
         JOptionPane.showMessageDialog(this, "Appointment booked");
     }
@@ -238,6 +239,7 @@ public class AppointmentPanel extends BasePanel {
                     "Reschedule failed", JOptionPane.ERROR_MESSAGE);
             return;
         }
+        frame.saveData();
         refresh();
         JOptionPane.showMessageDialog(this, "Appointment rescheduled");
     }
@@ -257,6 +259,7 @@ public class AppointmentPanel extends BasePanel {
             return;
         }
         patient.cancelAppointment(selected);
+        frame.saveData();
         refresh();
         JOptionPane.showMessageDialog(this, "Appointment cancelled");
     }

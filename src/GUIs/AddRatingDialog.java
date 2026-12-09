@@ -97,6 +97,7 @@ public class AddRatingDialog extends BaseDialog {
                         "Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
+            frame.saveData();
 
             JOptionPane.showMessageDialog(this, "Thank you for your rating!");
             dispose();

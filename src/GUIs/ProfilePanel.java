@@ -120,6 +120,7 @@ public class ProfilePanel extends BasePanel {
             }
 
             system.getCurrentUser().updateProfile(name, dob, phone, email);
+            frame.saveData();
             JOptionPane.showMessageDialog(this, "Profile saved.");
             refresh();
         }

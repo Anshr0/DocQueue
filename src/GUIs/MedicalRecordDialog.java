@@ -134,6 +134,7 @@ public class MedicalRecordDialog extends BaseDialog {
                     return;
                 }
             }
+            frame.saveData();
             dispose();
         }
     }

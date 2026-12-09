@@ -1,11 +1,14 @@
 package Models;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
-public class AppointmentSystem {
+public class AppointmentSystem implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private ArrayList<Doctor> doctors;
     private ArrayList<Patient> patients;
-    private Person currentUser;
+    private transient Person currentUser; // not saved: each run starts logged out
 
     public AppointmentSystem() {
         this.doctors = new ArrayList<>();

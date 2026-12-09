@@ -1,6 +1,9 @@
 package Models;
 
-public class Rating {
+import java.io.Serializable;
+public class Rating implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private int stars;
     private String note;
     private Patient patient;
