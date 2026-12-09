@@ -30,5 +30,7 @@ bin/
 .DS_Store
 
 .desktop.ini
+
 ### DocQueue saved data ###
-data/
+docqueue.dat
+docqueue.dat.tmp
