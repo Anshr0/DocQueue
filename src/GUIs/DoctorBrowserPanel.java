@@ -3,7 +3,10 @@ package GUIs;
 import Models.Doctor;
 import Models.Patient;
 import Models.Person;
-
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.event.ActionEvent;
+import java.util.ArrayList;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -14,10 +17,6 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
-import java.awt.event.ActionEvent;
-import java.util.ArrayList;
 
 public class DoctorBrowserPanel extends BasePanel {
 
@@ -104,15 +103,13 @@ public class DoctorBrowserPanel extends BasePanel {
             searchByRating();
         } else if (source == registerButton) {
             registerWithSelectedDoctor();
-        } else if (source == viewRatingsButton) {
+                } else if (source == viewRatingsButton) {
             Doctor doctor = getSelectedDoctor();
             if (doctor == null) {
                 JOptionPane.showMessageDialog(this, "Please select a doctor");
                 return;
             }
-            // TODO: replace with ViewRatingsDialog once it is implemented:
-            // new ViewRatingsDialog(frame, doctor).setVisible(true);
-            JOptionPane.showMessageDialog(this, "Viewing ratings is not available yet.");
+            new ViewRatingsDialog(frame, doctor).setVisible(true);
         } else if (source == rateButton) {
             Doctor doctor = getSelectedDoctor();
             Patient patient = getCurrentPatient();
@@ -125,12 +122,10 @@ public class DoctorBrowserPanel extends BasePanel {
                         "You can only rate doctors you are registered with");
                 return;
             }
-            // TODO: replace with AddRatingDialog once it is implemented:
-            // new AddRatingDialog(frame, doctor, patient).setVisible(true);
-            // refresh();  // so the new average rating shows
-            JOptionPane.showMessageDialog(this, "Rating doctors is not available yet.");
+            new AddRatingDialog(frame, doctor, patient).setVisible(true);
+            loadDoctors(shownDoctors); // refresh so the new average shows
+            }
         }
-    }
 
     private void searchByRating() {
         double minRating;

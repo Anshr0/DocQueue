@@ -4,7 +4,9 @@ import Models.Doctor;
 import Models.MedicalRecord;
 import Models.Patient;
 import Models.Person;
-
+import java.awt.BorderLayout;
+import java.awt.event.ActionEvent;
+import java.util.ArrayList;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -15,9 +17,6 @@ import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
-import java.awt.BorderLayout;
-import java.awt.event.ActionEvent;
-import java.util.ArrayList;
 
 public class MedicalHistoryPanel extends BasePanel {
 
@@ -113,10 +112,8 @@ public class MedicalHistoryPanel extends BasePanel {
             if (patient == null) {
                 return;
             }
-            // TODO: replace with MedicalRecordDialog once it is implemented:
-            // new MedicalRecordDialog(frame, patient, null).setVisible(true);
-            // refresh();
-            JOptionPane.showMessageDialog(this, "Adding records is not available yet.");
+            new MedicalRecordDialog(frame, patient).setVisible(true);
+            refresh();
         } else if (source == editRecordButton) {
             int row = recordTable.getSelectedRow();
             if (row < 0) {
@@ -128,10 +125,8 @@ public class MedicalHistoryPanel extends BasePanel {
                 JOptionPane.showMessageDialog(this, "You can only edit your own records");
                 return;
             }
-            // TODO: replace with MedicalRecordDialog once it is implemented:
-            // new MedicalRecordDialog(frame, patient, record).setVisible(true);
-            // refresh();
-            JOptionPane.showMessageDialog(this, "Editing records is not available yet.");
+            new MedicalRecordDialog(frame, patient, record).setVisible(true);
+            refresh();
         }
     }
 }
