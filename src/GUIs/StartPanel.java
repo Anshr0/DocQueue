@@ -4,7 +4,6 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
-import java.util.ArrayList;
 
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListCellRenderer;
@@ -65,11 +64,7 @@ public class StartPanel extends BasePanel {
 
     @Override
     public void refresh() {
-        ArrayList<Person> users = new ArrayList<>();
-        users.addAll(system.getDoctors());
-        users.addAll(system.getPatients());
-
-        userList.setListData(users.toArray(new Person[0]));
+        userList.setListData(facade.getAllUsers().toArray(new Person[0]));
         userList.clearSelection();
     }
 
@@ -82,10 +77,10 @@ public class StartPanel extends BasePanel {
                         "Select a profile to log in, or create a new one.");
                 return;
             }
-            system.setCurrentUser(selected);
-            frame.showScreen("Home");
+            facade.login(selected);
+            frame.showScreen(MainFrame.HOME);
         } else if (e.getSource() == createProfileButton) {
-            frame.showScreen("CreateProfile");
+            frame.showScreen(MainFrame.CREATE_PROFILE);
         }
     }
 }

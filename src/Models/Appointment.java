@@ -7,6 +7,9 @@ import java.time.format.DateTimeFormatter;
 public class Appointment implements Serializable {
     private static final long serialVersionUID = 1L;
 
+    public static final String BOOKED = "Booked";
+    public static final String CANCELLED = "Cancelled";
+
     private Patient patient;
     private Doctor doctor;
     private LocalDateTime dateTime;
@@ -16,7 +19,7 @@ public class Appointment implements Serializable {
         this.patient = patient;
         this.doctor = doctor;
         this.dateTime = dateTime;
-        this.status = "Booked";
+        this.status = BOOKED;
     }
 
     public Patient getPatient() {
@@ -36,7 +39,11 @@ public class Appointment implements Serializable {
     }
 
     public void cancel() {
-        status = "Cancelled";
+        status = CANCELLED;
+    }
+
+    public boolean isCancelled() {
+        return CANCELLED.equals(status);
     }
 
     // Used when an Appointment is shown in a JList (e.g. AppointmentPanel's appointmentList)

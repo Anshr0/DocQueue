@@ -1,7 +1,6 @@
 package GUIs;
 
-import Data.DataStore;
-import Models.AppointmentSystem;
+import Services.DocQueueFacade;
 import java.awt.CardLayout;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -20,14 +19,14 @@ public class MainFrame extends JFrame {
     public static final String DOCTOR_BROWSER = "DoctorBrowser";
     public static final String MEDICAL_HISTORY = "MedicalHistory";
 
-    private AppointmentSystem system;
+    private DocQueueFacade facade;
     private CardLayout cardLayout;
     private JPanel cardPanel;
     private HashMap<String, BasePanel> panels;
 
-    public MainFrame(AppointmentSystem system) {
+    public MainFrame(DocQueueFacade facade) {
         super("DocQueue");
-        this.system = system;
+        this.facade = facade; // must be set before the panels are created, they read it
         this.cardLayout = new CardLayout();
         this.cardPanel = new JPanel(cardLayout);
         this.panels = new HashMap<>();
@@ -45,10 +44,11 @@ public class MainFrame extends JFrame {
         add(cardPanel);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         // Safety net: save everything when the window is closed
+        // (the facade already saves after every change)
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
-                saveData();
+                facade.save();
             }
         });
         setSize(900, 600);
@@ -75,17 +75,12 @@ public class MainFrame extends JFrame {
         return panels.get(name);
     }
 
-    public AppointmentSystem getSystem() {
-        return system;
-    }
-
-    // Writes all data to disk. Called after every change so nothing is lost if the app is stopped.
-    public void saveData() {
-        DataStore.save(system);
+    public DocQueueFacade getFacade() {
+        return facade;
     }
 
     public void logout() {
-        system.setCurrentUser(null);
+        facade.logout();
         showScreen(START);
     }
 }

@@ -1,6 +1,5 @@
 package Models;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -54,24 +53,17 @@ public class Doctor extends Person {
 
     // ---------- Appointments ----------
 
-    // Works Monday to Saturday, 9:00 to 17:00, 60-minute appointments (last one starts at 16:00)
+    // Free if the time is in the future, inside WorkingHours, and not already booked
     public boolean isAvailable(LocalDateTime dateTime) {
         if (dateTime == null || dateTime.isBefore(LocalDateTime.now())) {
             return false;
         }
-        if (dateTime.getDayOfWeek() == DayOfWeek.SUNDAY) {
-            return false;
-        }
-        if (dateTime.getMinute() != 0 || dateTime.getSecond() != 0 || dateTime.getNano() != 0) {
-            return false;
-        }
-        if (dateTime.getHour() < 9 || dateTime.getHour() > 16) {
+        if (!WorkingHours.isWorkingSlot(dateTime)) {
             return false;
         }
 
         for (Appointment a : appointments) {
-            if (a.getDateTime().equals(dateTime)
-                    && !"CANCELLED".equalsIgnoreCase(a.getStatus())) {
+            if (a.getDateTime().equals(dateTime) && !a.isCancelled()) {
                 return false;
             }
         }
@@ -83,7 +75,7 @@ public class Doctor extends Person {
         if (date == null) {
             return times;
         }
-        for (int hour = 9; hour <= 16; hour++) {
+        for (int hour = WorkingHours.OPEN_HOUR; hour <= WorkingHours.LAST_START_HOUR; hour++) {
             LocalDateTime candidate = date.atTime(hour, 0);
             if (isAvailable(candidate)) {
                 times.add(candidate);

@@ -46,7 +46,7 @@ public class HomePanel extends BasePanel {
         // Rebuild the menu, since the user may have changed
         buttonPanel.removeAll();
 
-        Person user = system.getCurrentUser();
+        Person user = facade.getCurrentUser();
         if (user != null) {
             welcomeLabel.setText("Welcome, " + user.getName());
             addMenuButton("My Profile", MainFrame.PROFILE);

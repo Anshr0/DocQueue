@@ -1,7 +1,6 @@
 package GUIs;
 
-import Models.Doctor;
-import Models.Patient;
+import Models.PersonFactory;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -14,8 +13,6 @@ import javax.swing.SwingConstants;
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 
 public class CreateProfilePanel extends BasePanel {
 
@@ -34,7 +31,7 @@ public class CreateProfilePanel extends BasePanel {
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         add(new JLabel("Create Profile", SwingConstants.CENTER), BorderLayout.NORTH);
 
-        roleBox = new JComboBox<>(new String[] {"Patient", "Doctor"});
+        roleBox = new JComboBox<>(PersonFactory.getRoles());
         nameField = new JTextField(20);
         dobField = new JTextField(20);
         phoneField = new JTextField(20);
@@ -81,54 +78,21 @@ public class CreateProfilePanel extends BasePanel {
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == backButton) {
             frame.showScreen(MainFrame.START);
-        } else if (e.getSource() == createButton && validateInput()) {
-            String name = nameField.getText().trim();
-            LocalDate dob = LocalDate.parse(dobField.getText().trim());
-            String phone = phoneField.getText().trim();
-            String email = emailField.getText().trim();
-
-            if ("Doctor".equals(roleBox.getSelectedItem())) {
-                system.addDoctor(new Doctor(name, dob, phone, email));
-            } else {
-                system.addPatient(new Patient(name, dob, phone, email));
+        } else if (e.getSource() == createButton) {
+            String error = facade.createProfile((String) roleBox.getSelectedItem(),
+                    nameField.getText(), dobField.getText(),
+                    phoneField.getText(), emailField.getText());
+            if (error != null) {
+                showError(error);
+                return;
             }
-            frame.saveData();
-
             JOptionPane.showMessageDialog(this, "Profile created.");
             frame.showScreen(MainFrame.START);
         }
     }
 
-    private boolean validateInput() {
-        String digits = phoneField.getText().trim().replaceAll("[\\s().-]", "");
-        if (!digits.matches("\\d{10}")) {
-            return showError("Phone number must be 10 digits.");
-        }
-        if (nameField.getText().trim().isEmpty()
-                || dobField.getText().trim().isEmpty()
-                || phoneField.getText().trim().isEmpty()
-                || emailField.getText().trim().isEmpty()) {
-            return showError("Fill in all fields.");
-        }
-
-        try {
-            LocalDate dob = LocalDate.parse(dobField.getText().trim());
-            if (dob.isAfter(LocalDate.now())) {
-                return showError("Date of birth can't be in the future.");
-            }
-        } catch (DateTimeParseException ex) {
-            return showError("Enter the date of birth as YYYY-MM-DD.");
-        }
-
-        if (!emailField.getText().contains("@")) {
-            return showError("Enter a valid email address.");
-        }
-        return true;
-    }
-
-    private boolean showError(String message) {
+    private void showError(String message) {
         JOptionPane.showMessageDialog(this, message, "Invalid input",
                 JOptionPane.ERROR_MESSAGE);
-        return false;
     }
 }

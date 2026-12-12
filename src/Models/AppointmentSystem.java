@@ -24,6 +24,15 @@ public class AppointmentSystem implements Serializable {
         patients.add(patient);
     }
 
+    // Adds a Person made by PersonFactory to the matching list
+    public void addPerson(Person person) {
+        if (person instanceof Doctor) {
+            addDoctor((Doctor) person);
+        } else if (person instanceof Patient) {
+            addPatient((Patient) person);
+        }
+    }
+
     public ArrayList<Doctor> getDoctors() {
         return doctors;
     }

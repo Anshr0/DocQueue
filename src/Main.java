@@ -1,13 +1,13 @@
 import Data.DataStore;
 import GUIs.MainFrame;
-import Models.AppointmentSystem;
+import Services.DocQueueFacade;
 import javax.swing.SwingUtilities;
 
 public class Main {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            AppointmentSystem system = DataStore.load();
-            MainFrame frame = new MainFrame(system);
+            DocQueueFacade facade = new DocQueueFacade(DataStore.load());
+            MainFrame frame = new MainFrame(facade);
             frame.setVisible(true);
         });
     }

@@ -3,7 +3,6 @@ package GUIs;
 import Models.Doctor;
 import Models.MedicalRecord;
 import Models.Patient;
-import Models.Person;
 import java.awt.BorderLayout;
 import java.awt.event.ActionEvent;
 import java.util.ArrayList;
@@ -16,20 +15,17 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
-import javax.swing.table.DefaultTableModel;
 
 public class MedicalHistoryPanel extends BasePanel {
 
     private Patient patient;
     private JTable recordTable;
-    private DefaultTableModel tableModel;
+    private TableModelAdapter<MedicalRecord> tableModel;
     private JButton addRecordButton;
     private JButton editRecordButton;
     private JButton backButton;
 
     private JLabel titleLabel;
-    // The records currently shown, in the same order as the table rows
-    private ArrayList<MedicalRecord> shownRecords = new ArrayList<>();
 
     public MedicalHistoryPanel(MainFrame frame) {
         super(frame);
@@ -40,13 +36,11 @@ public class MedicalHistoryPanel extends BasePanel {
         titleLabel = new JLabel("Medical History", SwingConstants.CENTER);
         add(titleLabel, BorderLayout.NORTH);
 
-        tableModel = new DefaultTableModel(
-                new String[] {"Date", "Diagnosis", "Doctor", "Notes"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+        tableModel = new TableModelAdapter<>(
+                new String[] {"Date", "Diagnosis", "Doctor", "Notes"},
+                r -> new Object[] {
+                        r.getDate(), r.getDiagnosis(), "Dr. " + r.getDoctor().getName(), r.getNotes()
+                });
         recordTable = new JTable(tableModel);
         recordTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         recordTable.getTableHeader().setReorderingAllowed(false);
@@ -73,32 +67,25 @@ public class MedicalHistoryPanel extends BasePanel {
 
     @Override
     public void refresh() {
-        Person user = system.getCurrentUser();
-
         // A patient always sees their own history
-        if (user instanceof Patient) {
-            patient = (Patient) user;
+        Patient currentPatient = facade.getCurrentPatient();
+        if (currentPatient != null) {
+            patient = currentPatient;
         }
 
         // Only doctors can add or edit records
-        boolean isDoctor = user instanceof Doctor;
+        boolean isDoctor = facade.getCurrentDoctor() != null;
         addRecordButton.setVisible(isDoctor);
         editRecordButton.setVisible(isDoctor);
 
-        tableModel.setRowCount(0);
-        shownRecords = new ArrayList<>();
         if (patient == null) {
             titleLabel.setText("Medical History");
+            tableModel.setItems(new ArrayList<>());
             return;
         }
 
         titleLabel.setText("Medical History: " + patient.getName());
-        shownRecords.addAll(patient.getMedicalHistory());
-        for (MedicalRecord r : shownRecords) {
-            tableModel.addRow(new Object[] {
-                    r.getDate(), r.getDiagnosis(), "Dr. " + r.getDoctor().getName(), r.getNotes()
-            });
-        }
+        tableModel.setItems(patient.getMedicalHistory());
     }
 
     @Override
@@ -106,7 +93,7 @@ public class MedicalHistoryPanel extends BasePanel {
         Object source = e.getSource();
 
         if (source == backButton) {
-            boolean isDoctor = system.getCurrentUser() instanceof Doctor;
+            boolean isDoctor = facade.getCurrentDoctor() != null;
             frame.showScreen(isDoctor ? MainFrame.PATIENT_BROWSER : MainFrame.HOME);
         } else if (source == addRecordButton) {
             if (patient == null) {
@@ -115,13 +102,13 @@ public class MedicalHistoryPanel extends BasePanel {
             new MedicalRecordDialog(frame, patient).setVisible(true);
             refresh();
         } else if (source == editRecordButton) {
-            int row = recordTable.getSelectedRow();
-            if (row < 0) {
+            MedicalRecord record = tableModel.getItemAt(recordTable.getSelectedRow());
+            if (record == null) {
                 JOptionPane.showMessageDialog(this, "Select a record");
                 return;
             }
-            MedicalRecord record = shownRecords.get(row);
-            if (!record.isCreatedBy((Doctor) system.getCurrentUser())) {
+            Doctor doctor = facade.getCurrentDoctor();
+            if (!record.isCreatedBy(doctor)) {
                 JOptionPane.showMessageDialog(this, "You can only edit your own records");
                 return;
             }

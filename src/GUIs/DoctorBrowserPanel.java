@@ -2,7 +2,6 @@ package GUIs;
 
 import Models.Doctor;
 import Models.Patient;
-import Models.Person;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
@@ -16,12 +15,11 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
-import javax.swing.table.DefaultTableModel;
 
 public class DoctorBrowserPanel extends BasePanel {
 
     private JTable doctorTable;
-    private DefaultTableModel tableModel;
+    private TableModelAdapter<Doctor> tableModel;
     private JTextField minRatingField;
     private JButton searchButton;
     private JButton showAllButton;
@@ -29,9 +27,6 @@ public class DoctorBrowserPanel extends BasePanel {
     private JButton viewRatingsButton;
     private JButton rateButton;
     private JButton backButton;
-
-    // The doctors currently shown, in the same order as the table rows
-    private ArrayList<Doctor> shownDoctors = new ArrayList<>();
 
     public DoctorBrowserPanel(MainFrame frame) {
         super(frame);
@@ -55,13 +50,12 @@ public class DoctorBrowserPanel extends BasePanel {
         add(searchPanel, BorderLayout.NORTH);
 
         // ----- Doctor table (center) -----
-        tableModel = new DefaultTableModel(
-                new String[] {"Name", "Email", "Phone", "Average Rating", "Registered"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+        tableModel = new TableModelAdapter<>(
+                new String[] {"Name", "Email", "Phone", "Average Rating", "Registered"},
+                d -> new Object[] {
+                        d.getName(), d.getEmail(), d.getPhoneNumber(), formatRating(d),
+                        isRegistered(d) ? "Yes" : "No"
+                });
         doctorTable = new JTable(tableModel);
         doctorTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         doctorTable.getTableHeader().setReorderingAllowed(false);
@@ -88,7 +82,7 @@ public class DoctorBrowserPanel extends BasePanel {
     @Override
     public void refresh() {
         minRatingField.setText("");
-        loadDoctors(system.getDoctors());
+        loadDoctors(facade.getDoctors());
     }
 
     @Override
@@ -103,7 +97,7 @@ public class DoctorBrowserPanel extends BasePanel {
             searchByRating();
         } else if (source == registerButton) {
             registerWithSelectedDoctor();
-                } else if (source == viewRatingsButton) {
+        } else if (source == viewRatingsButton) {
             Doctor doctor = getSelectedDoctor();
             if (doctor == null) {
                 JOptionPane.showMessageDialog(this, "Please select a doctor");
@@ -112,7 +106,7 @@ public class DoctorBrowserPanel extends BasePanel {
             new ViewRatingsDialog(frame, doctor).setVisible(true);
         } else if (source == rateButton) {
             Doctor doctor = getSelectedDoctor();
-            Patient patient = getCurrentPatient();
+            Patient patient = facade.getCurrentPatient();
             if (doctor == null || patient == null) {
                 JOptionPane.showMessageDialog(this, "Please select a doctor");
                 return;
@@ -123,9 +117,9 @@ public class DoctorBrowserPanel extends BasePanel {
                 return;
             }
             new AddRatingDialog(frame, doctor, patient).setVisible(true);
-            loadDoctors(shownDoctors); // refresh so the new average shows
-            }
+            tableModel.refreshAll(); // so the new average shows
         }
+    }
 
     private void searchByRating() {
         double minRating;
@@ -140,7 +134,7 @@ public class DoctorBrowserPanel extends BasePanel {
             return;
         }
 
-        ArrayList<Doctor> results = system.searchDoctorsByRating(minRating);
+        ArrayList<Doctor> results = facade.searchDoctorsByRating(minRating);
         loadDoctors(results);
         if (results.isEmpty()) {
             JOptionPane.showMessageDialog(this, "No doctors found");
@@ -154,7 +148,7 @@ public class DoctorBrowserPanel extends BasePanel {
                     "No doctor selected", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        Patient patient = getCurrentPatient();
+        Patient patient = facade.getCurrentPatient();
         if (patient == null) {
             return;
         }
@@ -164,35 +158,28 @@ public class DoctorBrowserPanel extends BasePanel {
             return;
         }
 
-        patient.registerWithDoctor(doctor);
-        frame.saveData();
-        int row = doctorTable.getSelectedRow();
-        tableModel.setValueAt("Yes", row, 4);
+        facade.registerWithDoctor(patient, doctor);
+        tableModel.refreshRow(doctorTable.getSelectedRow()); // "Registered" now shows Yes
         JOptionPane.showMessageDialog(this, "Successfully registered with doctor");
     }
 
     private void loadDoctors(ArrayList<Doctor> doctors) {
-        shownDoctors = new ArrayList<>(doctors);
-        tableModel.setRowCount(0);
-        Patient patient = getCurrentPatient();
-        for (Doctor d : shownDoctors) {
-            String rating = d.getRatings().isEmpty()
-                    ? "No ratings"
-                    : String.format("%.1f (%d)", d.getAverageRating(), d.getRatings().size());
-            String registered = (patient != null && patient.isRegisteredWith(d)) ? "Yes" : "No";
-            tableModel.addRow(new Object[] {
-                    d.getName(), d.getEmail(), d.getPhoneNumber(), rating, registered
-            });
-        }
+        tableModel.setItems(doctors);
     }
 
     private Doctor getSelectedDoctor() {
-        int row = doctorTable.getSelectedRow();
-        return (row < 0) ? null : shownDoctors.get(row);
+        return tableModel.getItemAt(doctorTable.getSelectedRow());
     }
 
-    private Patient getCurrentPatient() {
-        Person user = system.getCurrentUser();
-        return (user instanceof Patient) ? (Patient) user : null;
+    private String formatRating(Doctor doctor) {
+        if (doctor.getRatings().isEmpty()) {
+            return "No ratings";
+        }
+        return String.format("%.1f (%d)", doctor.getAverageRating(), doctor.getRatings().size());
+    }
+
+    private boolean isRegistered(Doctor doctor) {
+        Patient patient = facade.getCurrentPatient();
+        return patient != null && patient.isRegisteredWith(doctor);
     }
 }

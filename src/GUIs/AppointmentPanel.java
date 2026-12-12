@@ -3,7 +3,7 @@ package GUIs;
 import Models.Appointment;
 import Models.Doctor;
 import Models.Patient;
-import Models.Person;
+import Models.WorkingHours;
 
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListCellRenderer;
@@ -21,7 +21,6 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -119,7 +118,7 @@ public class AppointmentPanel extends BasePanel {
 
     @Override
     public void refresh() {
-        Patient patient = getCurrentPatient();
+        Patient patient = facade.getCurrentPatient();
 
         loading = true;
         doctorBox.removeAllItems();
@@ -179,15 +178,14 @@ public class AppointmentPanel extends BasePanel {
         } catch (DateTimeParseException ex) {
             date = null;
         }
-        if (date == null || date.isBefore(LocalDate.now())
-                || date.getDayOfWeek() == DayOfWeek.SUNDAY) {
+        if (date == null || date.isBefore(LocalDate.now()) || !WorkingHours.isWorkingDay(date)) {
             JOptionPane.showMessageDialog(this,
                     "Please enter a valid date (Monday to Saturday)",
                     "Invalid date", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
-        ArrayList<LocalDateTime> availableTimes = doctor.getAvailableTimes(date);
+        ArrayList<LocalDateTime> availableTimes = facade.getAvailableTimes(doctor, date);
         if (availableTimes.isEmpty()) {
             JOptionPane.showMessageDialog(this, "No available times on this date");
             return;
@@ -198,7 +196,7 @@ public class AppointmentPanel extends BasePanel {
     }
 
     private void bookAppointment() {
-        Patient patient = getCurrentPatient();
+        Patient patient = facade.getCurrentPatient();
         Doctor doctor = (Doctor) doctorBox.getSelectedItem();
         LocalDateTime dateTime = (LocalDateTime) timeBox.getSelectedItem();
         if (patient == null || doctor == null || dateTime == null) {
@@ -206,19 +204,18 @@ public class AppointmentPanel extends BasePanel {
             return;
         }
 
-        Appointment result = patient.bookAppointment(doctor, dateTime);
+        Appointment result = facade.bookAppointment(patient, doctor, dateTime);
         if (result == null) {
             JOptionPane.showMessageDialog(this, "This time is no longer available",
                     "Booking failed", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        frame.saveData();
         refresh();
         JOptionPane.showMessageDialog(this, "Appointment booked");
     }
 
     private void rescheduleAppointment() {
-        Patient patient = getCurrentPatient();
+        Patient patient = facade.getCurrentPatient();
         Appointment selected = appointmentList.getSelectedValue();
         LocalDateTime newDateTime = (LocalDateTime) timeBox.getSelectedItem();
         if (patient == null || selected == null || newDateTime == null) {
@@ -232,20 +229,19 @@ public class AppointmentPanel extends BasePanel {
             return;
         }
 
-        Appointment result = patient.rescheduleAppointment(selected, newDateTime);
+        Appointment result = facade.rescheduleAppointment(patient, selected, newDateTime);
         if (result == null) {
             JOptionPane.showMessageDialog(this,
                     "This time is no longer available. Your original appointment was kept.",
                     "Reschedule failed", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        frame.saveData();
         refresh();
         JOptionPane.showMessageDialog(this, "Appointment rescheduled");
     }
 
     private void cancelAppointment() {
-        Patient patient = getCurrentPatient();
+        Patient patient = facade.getCurrentPatient();
         Appointment selected = appointmentList.getSelectedValue();
         if (patient == null || selected == null) {
             JOptionPane.showMessageDialog(this, "Please select an appointment");
@@ -258,14 +254,8 @@ public class AppointmentPanel extends BasePanel {
         if (choice != JOptionPane.YES_OPTION) {
             return;
         }
-        patient.cancelAppointment(selected);
-        frame.saveData();
+        facade.cancelAppointment(patient, selected);
         refresh();
         JOptionPane.showMessageDialog(this, "Appointment cancelled");
-    }
-
-    private Patient getCurrentPatient() {
-        Person user = system.getCurrentUser();
-        return (user instanceof Patient) ? (Patient) user : null;
     }
 }

@@ -12,8 +12,6 @@ import javax.swing.SwingConstants;
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 
 public class ProfilePanel extends BasePanel {
 
@@ -69,7 +67,7 @@ public class ProfilePanel extends BasePanel {
 
     @Override
     public void refresh() {
-        Person user = system.getCurrentUser();
+        Person user = facade.getCurrentUser();
         if (user != null) {
             nameField.setText(user.getName());
             dobField.setText(user.getDateOfBirth().toString());
@@ -86,41 +84,13 @@ public class ProfilePanel extends BasePanel {
         } else if (e.getSource() == backButton) {
             frame.showScreen(MainFrame.HOME);
         } else if (e.getSource() == saveButton) {
-            String name = nameField.getText().trim();
-            String dobText = dobField.getText().trim();
-            String phone = phoneField.getText().trim();
-            String email = emailField.getText().trim();
-
-            if (name.isEmpty() || dobText.isEmpty() || phone.isEmpty() || email.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Fill in all fields.");
+            String error = facade.updateProfile(facade.getCurrentUser(),
+                    nameField.getText(), dobField.getText(),
+                    phoneField.getText(), emailField.getText());
+            if (error != null) {
+                JOptionPane.showMessageDialog(this, error);
                 return;
             }
-
-            LocalDate dob;
-            try {
-                dob = LocalDate.parse(dobText);
-            } catch (DateTimeParseException ex) {
-                JOptionPane.showMessageDialog(this, "Enter the date of birth as YYYY-MM-DD.");
-                return;
-            }
-
-            if (dob.isAfter(LocalDate.now())) {
-                JOptionPane.showMessageDialog(this, "Date of birth can't be in the future.");
-                return;
-            }
-
-            if (!phone.replaceAll("[\\s().-]", "").matches("\\d{10}")) {
-                JOptionPane.showMessageDialog(this, "Phone number must be 10 digits.");
-                return;
-            }
-
-            if (!email.contains("@")) {
-                JOptionPane.showMessageDialog(this, "Enter a valid email address.");
-                return;
-            }
-
-            system.getCurrentUser().updateProfile(name, dob, phone, email);
-            frame.saveData();
             JOptionPane.showMessageDialog(this, "Profile saved.");
             refresh();
         }

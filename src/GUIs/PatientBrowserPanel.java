@@ -2,7 +2,6 @@ package GUIs;
 
 import Models.Doctor;
 import Models.Patient;
-import Models.Person;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -13,7 +12,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
-import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
@@ -22,15 +20,12 @@ import java.util.ArrayList;
 public class PatientBrowserPanel extends BasePanel {
 
     private JTable patientTable;
-    private DefaultTableModel tableModel;
+    private TableModelAdapter<Patient> tableModel;
     private JTextField searchField;
     private JButton searchButton;
     private JButton showAllButton;
     private JButton viewHistoryButton;
     private JButton backButton;
-
-    // The patients currently shown, in the same order as the table rows
-    private ArrayList<Patient> shownPatients = new ArrayList<>();
 
     public PatientBrowserPanel(MainFrame frame) {
         super(frame);
@@ -54,13 +49,11 @@ public class PatientBrowserPanel extends BasePanel {
         add(searchPanel, BorderLayout.NORTH);
 
         // ----- Patient table (center) -----
-        tableModel = new DefaultTableModel(
-                new String[] {"Name", "Date of Birth", "Phone", "Email"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+        tableModel = new TableModelAdapter<>(
+                new String[] {"Name", "Date of Birth", "Phone", "Email"},
+                p -> new Object[] {
+                        p.getName(), p.getDateOfBirth(), p.getPhoneNumber(), p.getEmail()
+                });
         patientTable = new JTable(tableModel);
         patientTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         patientTable.getTableHeader().setReorderingAllowed(false);
@@ -81,7 +74,7 @@ public class PatientBrowserPanel extends BasePanel {
     @Override
     public void refresh() {
         searchField.setText("");
-        Doctor doctor = getCurrentDoctor();
+        Doctor doctor = facade.getCurrentDoctor();
         loadPatients(doctor != null ? doctor.getPatients() : new ArrayList<>());
     }
 
@@ -94,40 +87,29 @@ public class PatientBrowserPanel extends BasePanel {
         } else if (source == showAllButton) {
             refresh();
         } else if (source == searchButton || source == searchField) {
-            Doctor doctor = getCurrentDoctor();
+            Doctor doctor = facade.getCurrentDoctor();
             if (doctor == null) {
                 return;
             }
-            ArrayList<Patient> results = doctor.searchPatients(searchField.getText());
+            ArrayList<Patient> results = facade.searchPatients(doctor, searchField.getText());
             loadPatients(results);
             if (results.isEmpty()) {
                 JOptionPane.showMessageDialog(this, "No patients found");
             }
         } else if (source == viewHistoryButton) {
-            int row = patientTable.getSelectedRow();
-            if (row < 0) {
+            Patient selected = tableModel.getItemAt(patientTable.getSelectedRow());
+            if (selected == null) {
                 JOptionPane.showMessageDialog(this, "Select a patient");
                 return;
             }
             MedicalHistoryPanel historyPanel =
                     (MedicalHistoryPanel) frame.getPanel(MainFrame.MEDICAL_HISTORY);
-            historyPanel.setPatient(shownPatients.get(row));
+            historyPanel.setPatient(selected);
             frame.showScreen(MainFrame.MEDICAL_HISTORY);
         }
     }
 
     private void loadPatients(ArrayList<Patient> patients) {
-        shownPatients = new ArrayList<>(patients);
-        tableModel.setRowCount(0);
-        for (Patient p : shownPatients) {
-            tableModel.addRow(new Object[] {
-                    p.getName(), p.getDateOfBirth(), p.getPhoneNumber(), p.getEmail()
-            });
-        }
-    }
-
-    private Doctor getCurrentDoctor() {
-        Person user = system.getCurrentUser();
-        return (user instanceof Doctor) ? (Doctor) user : null;
+        tableModel.setItems(patients);
     }
 }
